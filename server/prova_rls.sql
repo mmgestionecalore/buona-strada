@@ -1,0 +1,22 @@
+insert into auth.users(id) values('11111111-1111-1111-1111-111111111111'),('22222222-2222-2222-2222-222222222222');
+insert into profili(user_id,username,ruolo) values('11111111-1111-1111-1111-111111111111','zz_f','figlio'),('22222222-2222-2222-2222-222222222222','zz_p','papa');
+select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111',true), set_config('request.jwt.claims','{"sub":"11111111-1111-1111-1111-111111111111"}',true);
+set local role authenticated;
+insert into corse(id,quando,importo,metodo) values('a',now(),10,'carta');
+insert into messaggi(testo,giorno) values('oggi',null),('futuro','2999-01-01');
+do $$ begin perform codice_nuova_password(); begin insert into corse(user_id,id,quando,importo,metodo) values('22222222-2222-2222-2222-222222222222','b',now(),1,'carta'); raise exception 'BUCO rls'; exception when insufficient_privilege then null; end;
+begin perform 1 from codici; raise exception 'BUCO codici'; exception when insufficient_privilege then null; end; end $$;
+reset role;
+select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222',true), set_config('request.jwt.claims','{"sub":"22222222-2222-2222-2222-222222222222"}',true);
+set local role authenticated;
+do $$ declare m uuid; begin
+ if (select count(*) from corse)<>0 then raise exception 'BUCO corse'; end if;
+ if (select count(*) from messaggi)<>1 then raise exception 'messaggi %',(select count(*) from messaggi); end if;
+ select id into m from messaggi; perform metti_cuore(m); if (select cuore_il from messaggi) is null then raise exception 'cuore'; end if;
+ begin insert into messaggi(testo) values('x'); raise exception 'BUCO msg'; exception when insufficient_privilege then null; end;
+ begin perform codice_nuova_password(); raise exception 'BUCO codice'; exception when raise_exception then if sqlerrm like 'BUCO%' then raise; end if; end;
+end $$;
+reset role; set local role anon;
+do $$ begin begin perform 1 from corse; raise exception 'BUCO anon'; exception when insufficient_privilege then null; end; end $$;
+reset role;
+select 'PROVA SUPERATA' esito;
