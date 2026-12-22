@@ -1,9 +1,9 @@
 // Dati: prima sul telefono, poi sincronizzati con Supabase (funziona anche in galleria)
 'use strict';
-const SB_URL='https://jdswnrlwwhccaprgiutj.supabase.co', SB_KEY='sb_publishable_KWzIo5a3H7RZccitbKnG_Q_pD5aG1Tc', DOMINIO='@mmgestionecalore.github.io';
+const SB_URL='https://jdswnrlwwhccaprgiutj.supabase.co', SB_KEY='sb_publishable_KWzIo5a3H7RZccitbKnG_Q_pD5aG1Tc', DOMINIO='@iltaxidipapa.github.io';
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'bs-sessione'}});
 const COLONNE={
-  corse:{quando:null,importo:0,metodo:'contanti',nota:null},
+  corse:{quando:null,importo:0,metodo:'contanti',nota:null,giornata:null},
   rifornimenti:{quando:null,importo:0,litri:null,km:null,pieno:true,nota:null},
   km_giorni:{giorno:null,mattina:null,sera:null,nota:null},
   note:{giorno:null,ora:null,testo:'',fatto:false},
