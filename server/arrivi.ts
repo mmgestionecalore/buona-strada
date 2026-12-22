@@ -35,19 +35,23 @@ const km = (a: number, b: number, c: number, d: number) => { const p = Math.PI /
 const verso = (a: number, b: number, c: number, d: number) => { const p = Math.PI / 180; return (Math.atan2(Math.sin((d - b) * p) * Math.cos(c * p), Math.cos(a * p) * Math.sin(c * p) - Math.sin(a * p) * Math.cos(c * p) * Math.cos((d - b) * p)) / p + 360) % 360; };
 const ABITUALE: Record<string, string> = { ITY: "LIN", RYR: "BGY", EJU: "MXP", EZY: "MXP", WMT: "MXP", WZZ: "MXP", NOS: "MXP" };
 let rotteNote = 0;
+const archivio: Record<string, { r: string[]; n: Record<string, string> } | null> = {};
 // deno-lint-ignore no-explicit-any
 async function radar(): Promise<Record<string, any[]>> {
-  const r = await prendi("https://api.adsb.lol/v2/lat/45.5/lon/9.1/dist/240");
+  const r = await prendi("https://api.adsb.lol/v2/lat/45.5/lon/9.1/dist/220");
   if (!r.ok) throw new Error("ADSB " + r.status);
   // deno-lint-ignore no-explicit-any
   const ac = ((await r.json()).ac || []).filter((a: any) => /^[A-Z]{3}\d/.test((a.flight || "").trim()) && a.lat && typeof a.alt_baro === "number" && a.gs > 80);
   const rotte: Record<string, string[]> = {}, nomi: Record<string, string> = {};
-  for (let i = 0; i < ac.length; i += 100) {
-    try {
-      const q = await prendi("https://api.adsb.lol/api/0/routeset", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ planes: ac.slice(i, i + 100).map((a: any) => ({ callsign: a.flight.trim(), lat: a.lat, lng: a.lon })) }) });
-      for (const x of await q.json()) if (x.plausible && x._airport_codes_iata) { rotte[x.callsign] = x._airport_codes_iata.split("-"); for (const p of x._airports || []) nomi[p.iata] = p.location || p.name; }
-    } catch (e) { console.error('rotte', e); }
-  }
+  await Promise.all(ac.filter((a: any) => POSTI[a.t]).slice(0, 160).map(async (a: any) => {
+    const cs = a.flight.trim();
+    if (!(cs in archivio)) try {
+      const q = await prendi(`https://vrs-standing-data.adsb.lol/routes/${cs.slice(0, 2)}/${cs}.json`);
+      if (q.ok) { const x = await q.json(); archivio[cs] = { r: String(x._airport_codes_iata || "").split("-"), n: Object.fromEntries((x._airports || []).map((p: any) => [p.iata, p.location || p.name])) }; }
+      else { await q.body?.cancel(); if (q.status === 404) archivio[cs] = null; }
+    } catch (e) { console.error("rotta", cs, String(e)); }
+    const x = archivio[cs]; if (x && x.r.length > 1) { rotte[cs] = x.r; Object.assign(nomi, x.n); }
+  }));
   rotteNote = Object.keys(rotte).length;
   const out: Record<string, any[]> = { LIN: [], MXP: [], BGY: [] };
   for (const a of ac) {
