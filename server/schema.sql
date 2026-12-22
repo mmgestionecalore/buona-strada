@@ -1,4 +1,4 @@
--- Buona Strada: struttura del database
+-- Il taxi di Papà: struttura del database
 create table public.profili(
   user_id uuid primary key references auth.users(id) on delete cascade,
   username text not null unique, nome text not null default '',
@@ -18,7 +18,7 @@ do $do$
 declare r record;
 begin
  for r in select * from (values
-  ('corse','quando timestamptz not null, importo numeric(9,2) not null check (importo>=0), metodo text not null check (metodo in (''contanti'',''carta'',''buono'')), nota text'),
+  ('corse','quando timestamptz not null, importo numeric(9,2) not null check (importo>=0), metodo text not null check (metodo in (''contanti'',''carta'',''buono'')), nota text, giornata date'),
   ('rifornimenti','quando timestamptz not null, importo numeric(9,2) not null check (importo>=0), litri numeric(8,2), km integer, pieno boolean not null default true, nota text'),
   ('km_giorni','giorno date not null, mattina integer, sera integer, nota text'),
   ('note','giorno date not null, ora text, testo text not null, fatto boolean not null default false'),

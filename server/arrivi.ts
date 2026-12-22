@@ -1,4 +1,4 @@
-// Buona Strada: arrivi di treni e aerei nel bacino di Milano (fonti pubbliche, nessun dato personale)
+// Il taxi di Papà: arrivi di treni e aerei nel bacino di Milano (fonti pubbliche, nessun dato personale)
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
 const STAZIONI = [["centrale", 1728], ["garibaldi", 1715], ["rogoredo", 1720], ["lambrate", 1712]] as const;
 const SCALI: Record<string, [number, number]> = { LIN: [45.4497, 9.2783], MXP: [45.6301, 8.7255], BGY: [45.6689, 9.7003] };

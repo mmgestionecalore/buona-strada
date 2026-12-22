@@ -1,7 +1,7 @@
-// Buona Strada: attivazione dell'accesso con codice monouso (nessuna registrazione libera)
+// Il taxi di Papà: attivazione dell'accesso con codice monouso (nessuna registrazione libera)
 import { createClient } from "npm:@supabase/supabase-js@2";
-const CORS = { "Access-Control-Allow-Origin": "https://mmgestionecalore.github.io", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "content-type": "application/json" };
-const DOMINIO = "@mmgestionecalore.github.io";
+const CORS = { "Access-Control-Allow-Origin": "https://iltaxidipapa.github.io", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "content-type": "application/json" };
+const DOMINIO = "@iltaxidipapa.github.io";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const no = (m: string, s = 400) => new Response(JSON.stringify({ errore: m }), { status: s, headers: CORS });
 Deno.serve(async (req) => {
